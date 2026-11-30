@@ -2,7 +2,7 @@
 
 GrahakGuru is a lightweight prototype of a multilingual AI business assistant for small Indian shops.
 
-## Round 1 prototype
+## prototype
 
 This version is intentionally frontend-only so it can be demonstrated without API keys, a database, or deployment configuration. It demonstrates the product experience:
 
