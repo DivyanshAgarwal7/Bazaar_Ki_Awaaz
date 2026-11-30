@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <title>GrahakGuru — Smart business companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">G</div>
+          <div>
+            <strong>GrahakGuru</strong>
+            <span>Smart business saathi</span>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-section="dashboard"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-item" data-section="inventory"><span class="nav-icon">▦</span> Inventory</button>
+          <button class="nav-item" data-section="insights"><span class="nav-icon">⌁</span> AI insights <em>3</em></button>
+          <button class="nav-item" data-section="offers"><span class="nav-icon">✦</span> Offers</button>
+        </nav>
+
+        <div class="sidebar-tip">
+          <span class="tip-icon">✦</span>
+          <strong>Ask your business</strong>
+          <p>Type naturally in Hindi, Marathi or English. GrahakGuru understands.</p>
+          <button class="tip-button" id="tipAskButton">Try it now <span>→</span></button>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button class="nav-item muted"><span class="nav-icon">?</span> Help centre</button>
+          <div class="shop-profile">
+            <div class="avatar">AK</div>
+            <div><strong>Anita Kirana</strong><span>Pune, Maharashtra</span></div>
+            <span class="more">•••</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><div class="brand-mark">G</div><strong>GrahakGuru</strong></div>
+          <div class="topbar-actions">
+            <div class="language-switcher" role="group" aria-label="Language">
+              <button class="lang-button active" data-lang="EN">EN</button>
+              <button class="lang-button" data-lang="हि">हि</button>
+              <button class="lang-button" data-lang="मरा">मरा</button>
+            </div>
+            <button class="icon-button notification-button" aria-label="Notifications"><span>♢</span><i></i></button>
+            <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+          </div>
+        </header>
+
+        <div class="page-wrap">
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">Monday, 30 November 2026 <span class="live-dot"></span> Live overview</p>
+              <h1>Good morning, Anita <span>✦</span></h1>
+              <p class="heading-subtitle">Here’s what’s happening in your shop today.</p>
+            </div>
+            <button class="primary-button" id="quickUpdateButton"><span>＋</span> Add update</button>
+          </section>
+
+          <section class="metrics-grid" aria-label="Business summary">
+            <article class="metric-card accent-green">
+              <div class="metric-top"><span class="metric-label">Today’s sales</span><span class="metric-icon">₹</span></div>
+              <strong class="metric-value">₹12,840</strong>
+              <div class="metric-foot positive"><span>↗ 12.4%</span> <small>vs. last Monday</small></div>
+              <div class="sparkline green"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </article>
+            <article class="metric-card accent-purple">
+              <div class="metric-top"><span class="metric-label">Items sold</span><span class="metric-icon">◈</span></div>
+              <strong class="metric-value">186</strong>
+              <div class="metric-foot positive"><span>↗ 8.1%</span> <small>vs. last Monday</small></div>
+              <div class="sparkline purple"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </article>
+            <article class="metric-card accent-orange">
+              <div class="metric-top"><span class="metric-label">Low stock alerts</span><span class="metric-icon">!</span></div>
+              <strong class="metric-value">03</strong>
+              <div class="metric-foot warning"><span>Needs attention</span> <small>before tomorrow</small></div>
+              <div class="mini-bars orange"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </article>
+            <article class="metric-card accent-blue">
+              <div class="metric-top"><span class="metric-label">Shop health</span><span class="metric-icon">♥</span></div>
+              <strong class="metric-value">Good</strong>
+              <div class="metric-foot positive"><span>Stable</span> <small>based on 7-day activity</small></div>
+              <div class="health-meter"><span></span></div>
+            </article>
+          </section>
+
+          <section class="workspace-grid">
+            <article class="card update-card" id="updateCard">
+              <div class="card-heading">
+                <div><span class="section-kicker">QUICK UPDATE</span><h2>Tell GrahakGuru what happened</h2></div>
+                <span class="ai-chip"><span>✦</span> AI powered</span>
+              </div>
+              <p class="card-description">Write like you speak. We’ll understand it, update your records, and spot what needs attention.</p>
+              <div class="input-wrap">
+                <textarea id="businessInput" rows="3" placeholder="e.g. Aaj cold drink ke 20 bottles bike, aur biscuits ka stock kam hai."></textarea>
+                <div class="input-tools"><span class="input-hint">Try Hindi, Marathi or English</span><button class="mic-button" id="micButton" aria-label="Voice input">♩</button></div>
+              </div>
+              <div class="suggested-prompts"><span>Try asking:</span><button data-prompt="Kal mujhe kya stock karna chahiye?">What should I stock tomorrow?</button><button data-prompt="Kaunse products nahi bik rahe?">Which products are slow?</button></div>
+              <button class="analyze-button" id="analyzeButton"><span>✦</span> Analyze update <span class="button-arrow">→</span></button>
+              <div class="analysis-result hidden" id="analysisResult"></div>
+            </article>
+
+            <article class="card alerts-card">
+              <div class="card-heading compact"><div><span class="section-kicker">NEEDS ATTENTION</span><h2>Today’s alerts</h2></div><button class="text-button">View all <span>→</span></button></div>
+              <div class="alert-list">
+                <div class="alert-item critical"><div class="alert-icon">!</div><div><strong>Cold Drinks may run out</strong><p>Estimated stockout in 2 days</p></div><span class="alert-arrow">→</span></div>
+                <div class="alert-item caution"><div class="alert-icon">◷</div><div><strong>Biscuits are moving slowly</strong><p>No sale recorded in 5 days</p></div><span class="alert-arrow">→</span></div>
+                <div class="alert-item info"><div class="alert-icon">✦</div><div><strong>Good sales opportunity</strong><p>Chips are selling 24% faster</p></div><span class="alert-arrow">→</span></div>
+              </div>
+              <div class="alerts-footer"><span class="status-pulse"></span> Insights refresh after every update</div>
+            </article>
+          </section>
+
+          <section class="lower-grid">
+            <article class="card inventory-card" id="inventorySection">
+              <div class="card-heading compact"><div><span class="section-kicker">INVENTORY SNAPSHOT</span><h2>What’s moving in your shop</h2></div><button class="text-button" data-section-target="inventory">View inventory <span>→</span></button></div>
+              <div class="table-wrap"><table><thead><tr><th>Product</th><th>Sold today</th><th>In stock</th><th>Movement</th><th>Status</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+            </article>
+
+            <article class="card recommendations-card" id="insightsSection">
+              <div class="card-heading compact"><div><span class="section-kicker">GRAHAKGURU SUGGESTS</span><h2>Recommended actions</h2></div><span class="recommendation-count" id="recommendationCount">3 new</span></div>
+              <div class="recommendation-list" id="recommendationList"></div>
+            </article>
+          </section>
+
+          <section class="card offer-card" id="offersSection">
+            <div class="offer-copy"><span class="section-kicker">CREATE AN OFFER</span><h2>Turn an insight into a customer message</h2><p>Generate a friendly offer in the language your customers prefer.</p></div>
+            <div class="offer-controls"><select id="offerLanguage" aria-label="Offer language"><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option><option value="English">English</option></select><button class="secondary-button" id="generateOfferButton"><span>✦</span> Create offer</button></div>
+            <div class="offer-output hidden" id="offerOutput"></div>
+          </section>
+
+          <footer class="page-footer"><span><strong>GrahakGuru</strong> · Har dukaan ka smart business saathi</span><span>Prototype · Owner stays in control</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
