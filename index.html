@@ -72,25 +72,25 @@
           <section class="metrics-grid" aria-label="Business summary">
             <article class="metric-card accent-green">
               <div class="metric-top"><span class="metric-label">Today’s sales</span><span class="metric-icon">₹</span></div>
-              <strong class="metric-value">₹12,840</strong>
+              <strong class="metric-value" id="todaySalesValue">₹0</strong>
               <div class="metric-foot positive"><span>↗ 12.4%</span> <small>vs. last Monday</small></div>
               <div class="sparkline green"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             </article>
             <article class="metric-card accent-purple">
               <div class="metric-top"><span class="metric-label">Items sold</span><span class="metric-icon">◈</span></div>
-              <strong class="metric-value">186</strong>
+              <strong class="metric-value" id="itemsSoldValue">0</strong>
               <div class="metric-foot positive"><span>↗ 8.1%</span> <small>vs. last Monday</small></div>
               <div class="sparkline purple"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             </article>
             <article class="metric-card accent-orange">
               <div class="metric-top"><span class="metric-label">Low stock alerts</span><span class="metric-icon">!</span></div>
-              <strong class="metric-value">03</strong>
+              <strong class="metric-value" id="lowStockValue">0</strong>
               <div class="metric-foot warning"><span>Needs attention</span> <small>before tomorrow</small></div>
               <div class="mini-bars orange"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             </article>
             <article class="metric-card accent-blue">
               <div class="metric-top"><span class="metric-label">Shop health</span><span class="metric-icon">♥</span></div>
-              <strong class="metric-value">Good</strong>
+              <strong class="metric-value" id="shopHealthValue">—</strong>
               <div class="metric-foot positive"><span>Stable</span> <small>based on 7-day activity</small></div>
               <div class="health-meter"><span></span></div>
             </article>
@@ -114,7 +114,7 @@
 
             <article class="card alerts-card">
               <div class="card-heading compact"><div><span class="section-kicker">NEEDS ATTENTION</span><h2>Today’s alerts</h2></div><button class="text-button">View all <span>→</span></button></div>
-              <div class="alert-list">
+              <div class="alert-list" id="alertsList">
                 <div class="alert-item critical"><div class="alert-icon">!</div><div><strong>Cold Drinks may run out</strong><p>Estimated stockout in 2 days</p></div><span class="alert-arrow">→</span></div>
                 <div class="alert-item caution"><div class="alert-icon">◷</div><div><strong>Biscuits are moving slowly</strong><p>No sale recorded in 5 days</p></div><span class="alert-arrow">→</span></div>
                 <div class="alert-item info"><div class="alert-icon">✦</div><div><strong>Good sales opportunity</strong><p>Chips are selling 24% faster</p></div><span class="alert-arrow">→</span></div>
@@ -139,6 +139,13 @@
             <div class="offer-copy"><span class="section-kicker">CREATE AN OFFER</span><h2>Turn an insight into a customer message</h2><p>Generate a friendly offer in the language your customers prefer.</p></div>
             <div class="offer-controls"><select id="offerLanguage" aria-label="Offer language"><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option><option value="English">English</option></select><button class="secondary-button" id="generateOfferButton"><span>✦</span> Create offer</button></div>
             <div class="offer-output hidden" id="offerOutput"></div>
+          </section>
+
+          <section class="card chat-card" id="chatSection">
+            <div class="card-heading compact"><div><span class="section-kicker">ASK YOUR BUSINESS</span><h2>Have a question about the shop?</h2></div><span class="ai-chip"><span>✦</span> Gemini chat</span></div>
+            <p class="card-description">Ask about stock, sales, slow-moving products, or tomorrow’s priorities.</p>
+            <div class="chat-row"><input id="chatInput" type="text" placeholder="e.g. Kal mujhe kya stock karna chahiye?" /><button class="secondary-button" id="askButton">Ask Bazaar Ki Awaaz <span>→</span></button></div>
+            <div class="chat-output hidden" id="chatOutput"></div>
           </section>
 
           <footer class="page-footer"><span><strong>Bazaar Ki Awaaz</strong> · Aap bolo, business samjhe</span><span>Prototype · Owner stays in control</span></footer>

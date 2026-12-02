@@ -1,35 +1,55 @@
 # Bazaar Ki Awaaz
 
-Bazaar Ki Awaaz is a lightweight prototype of a multilingual AI business assistant for small Indian shops.
+Bazaar Ki Awaaz is a multilingual AI business assistant for small Indian shops.
 
-## prototype
+## Working MVP
 
-This version is intentionally frontend-only so it can be demonstrated without API keys, a database, or deployment configuration. It demonstrates the product experience:
+This project includes a FastAPI backend, SQLite persistence, real Gemini API calls, and a dashboard for inventory insights and owner-approved actions. The Gemini key is read from `GEMINI_API_KEY` and is never stored in the repository.
 
-- Hindi, Marathi, and English business updates
-- Gemini-style structured understanding of a shop update
-- Inventory and sales snapshot
+The working flow demonstrates:
+
+- Hindi, Marathi, Hinglish, and English business updates
+- Gemini structured extraction of sales and inventory events
+- Persistent inventory and sales records
 - Stockout and slow-moving-product alerts
-- AI recommendations with owner approval
-- Multilingual promotional offer generation
-- Responsive dashboard for desktop and mobile
+- Recommendations with owner approval
+- Real multilingual promotional offer generation
+- Conversational questions about the shop
+- Browser voice input when supported
 
 ## Run locally
 
-From this folder, start any static web server. For example:
+From this folder:
 
 ```powershell
-python -m http.server 5173
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Then open [http://localhost:5173](http://localhost:5173).
+Set `GEMINI_API_KEY` in `.env`, then run:
 
-## Next phase after selection
+```powershell
+uvicorn backend.main:app --reload --port 8080
+```
 
-The prototype can be extended with:
+Open [http://localhost:8080](http://localhost:8080). The backend seeds a demo catalog on first run. Set `DATABASE_PATH` if you want to choose a persistent SQLite file.
 
-1. React component structure and a FastAPI backend.
-2. Gemini structured output and function calling.
-3. PostgreSQL/Cloud SQL persistence.
-4. Authentication and multiple shop accounts.
-5. Real speech input and owner-approved actions.
+## Deploy to Cloud Run
+
+After authenticating with `gcloud` and selecting your Google Cloud project:
+
+```powershell
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+gcloud run deploy bazaar-ki-awaaz --source . --region asia-south1 --allow-unauthenticated --set-env-vars GEMINI_MODEL=gemini-2.5-flash,GEMINI_API_KEY=YOUR_KEY
+```
+
+For production, store `GEMINI_API_KEY` in Secret Manager instead of passing it directly on the command line.
+
+## Next phase
+
+1. React component structure and authentication.
+2. PostgreSQL/Cloud SQL persistence.
+3. Multiple shop accounts and role-based access.
+4. Production speech-to-text and richer approval actions.

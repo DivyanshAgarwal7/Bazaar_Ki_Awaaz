@@ -1,138 +1,195 @@
-const inventory = [
-  { name: "Cold drink", icon: "🥤", art: "art-blue", sold: 20, stock: 12, movement: "↑ 24%", movementClass: "movement-up", status: "Low stock", statusClass: "pill-low", stockClass: "stock-low" },
-  { name: "Parle-G biscuits", icon: "🍪", art: "art-yellow", sold: 4, stock: 38, movement: "↓ 18%", movementClass: "movement-down", status: "Slow moving", statusClass: "pill-slow", stockClass: "stock-ok" },
-  { name: "Potato chips", icon: "🍟", art: "art-pink", sold: 31, stock: 56, movement: "↑ 24%", movementClass: "movement-up", status: "Healthy", statusClass: "pill-good", stockClass: "stock-ok" },
-  { name: "Tea powder", icon: "🍵", art: "art-green", sold: 12, stock: 24, movement: "↑ 6%", movementClass: "movement-up", status: "Healthy", statusClass: "pill-good", stockClass: "stock-ok" }
-];
+const api = async (path, options = {}) => {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+  return data;
+};
 
-const recommendations = [
-  { icon: "↗", iconClass: "reorder", title: "Reorder cold drinks", description: "Stock may run out in 2 days. Suggested order: 50 bottles.", action: "Approve reorder" },
-  { icon: "⌁", iconClass: "offer", title: "Create a biscuit offer", description: "Try a buy-2-get-1 offer to move older stock.", action: "Create offer" },
-  { icon: "◷", iconClass: "review", title: "Review slow-moving stock", description: "Parle-G has not moved much in the last 5 days.", action: "Review items" }
-];
-
-const inventoryBody = document.querySelector("#inventoryBody");
-const recommendationList = document.querySelector("#recommendationList");
 const toast = document.querySelector("#toast");
-
-function renderInventory() {
-  inventoryBody.innerHTML = inventory.map((item) => `
-    <tr>
-      <td><div class="product-name"><span class="product-art ${item.art}">${item.icon}</span>${item.name}</div></td>
-      <td>${item.sold} units</td>
-      <td class="${item.stockClass}">${item.stock} units</td>
-      <td class="${item.movementClass}">${item.movement}</td>
-      <td><span class="status-pill ${item.statusClass}">${item.status}</span></td>
-    </tr>
-  `).join("");
-}
-
-function renderRecommendations() {
-  recommendationList.innerHTML = recommendations.map((item, index) => `
-    <div class="recommendation" data-recommendation="${index}">
-      <span class="recommendation-icon ${item.iconClass}">${item.icon}</span>
-      <div><strong>${item.title}</strong><p>${item.description}</p><button class="approve-button" data-approve="${index}">${item.action} →</button></div>
-    </div>
-  `).join("");
-  document.querySelectorAll("[data-approve]").forEach((button) => button.addEventListener("click", approveRecommendation));
-}
 
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
-  window.clearTimeout(showToast.timeout);
-  showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 3000);
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function approveRecommendation(event) {
-  const button = event.currentTarget;
-  button.textContent = "Approved ✓";
-  button.classList.add("done");
-  button.disabled = true;
-  const card = button.closest(".recommendation");
-  card.style.opacity = ".7";
-  showToast("Action approved — Anita stays in control.");
+function money(value) {
+  return `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
 
-function analyzeUpdate() {
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character]));
+}
+
+function renderDashboard(data) {
+  const metrics = data.metrics;
+  document.querySelector("#todaySalesValue").textContent = money(metrics.sales_today);
+  document.querySelector("#itemsSoldValue").textContent = metrics.items_sold;
+  document.querySelector("#lowStockValue").textContent = String(metrics.low_stock_alerts).padStart(2, "0");
+  document.querySelector("#shopHealthValue").textContent = metrics.shop_health;
+
+  document.querySelector("#inventoryBody").innerHTML = data.inventory.map((item) => {
+    const icon = item.category === "Beverages" ? "🥤" : item.category === "Biscuits" ? "🍪" : item.category === "Snacks" ? "🍟" : "🍵";
+    const art = item.category === "Beverages" ? "art-blue" : item.category === "Biscuits" ? "art-yellow" : item.category === "Snacks" ? "art-pink" : "art-green";
+    const movementClass = item.movement_percent >= 0 ? "movement-up" : "movement-down";
+    const stockClass = item.status_class === "low" ? "stock-low" : "stock-ok";
+    const pillClass = item.status_class === "low" ? "pill-low" : item.status_class === "slow" ? "pill-slow" : "pill-good";
+    const movement = `${item.movement_percent >= 0 ? "↑" : "↓"} ${Math.abs(item.movement_percent)}%`;
+    return `<tr><td><div class="product-name"><span class="product-art ${art}">${icon}</span>${escapeHtml(item.name)}</div></td><td>${item.sold_today} units</td><td class="${stockClass}">${item.stock} units</td><td class="${movementClass}">${movement}</td><td><span class="status-pill ${pillClass}">${escapeHtml(item.status)}</span></td></tr>`;
+  }).join("");
+
+  document.querySelector("#alertsList").innerHTML = data.alerts.map((alert) => {
+    const icon = alert.kind === "critical" ? "!" : alert.kind === "caution" ? "◷" : "✦";
+    return `<div class="alert-item ${alert.kind}"><div class="alert-icon">${icon}</div><div><strong>${escapeHtml(alert.title)}</strong><p>${escapeHtml(alert.description)}</p></div><span class="alert-arrow">→</span></div>`;
+  }).join("");
+
+  document.querySelector("#recommendationCount").textContent = `${data.recommendations.length} new`;
+  document.querySelector("#recommendationList").innerHTML = data.recommendations.length ? data.recommendations.map((item) => {
+    const iconClass = item.recommendation_type === "reorder" ? "reorder" : item.recommendation_type === "offer" ? "offer" : "review";
+    const icon = item.recommendation_type === "reorder" ? "↗" : item.recommendation_type === "offer" ? "⌁" : "◷";
+    return `<div class="recommendation" data-recommendation="${item.id}"><span class="recommendation-icon ${iconClass}">${icon}</span><div><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.description)}</p><button class="approve-button" data-approve="${item.id}">Approve action →</button></div></div>`;
+  }).join("") : `<div class="empty-state">No pending recommendations. Your shop is up to date.</div>`;
+  document.querySelectorAll("[data-approve]").forEach((button) => button.addEventListener("click", approveRecommendation));
+}
+
+async function loadDashboard() {
+  try {
+    renderDashboard(await api("/api/dashboard"));
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function analyzeUpdate() {
   const input = document.querySelector("#businessInput");
   const result = document.querySelector("#analysisResult");
-  const value = input.value.trim();
-  if (!value) {
-    input.focus();
-    showToast("Write a shop update first.");
-    return;
+  const message = input.value.trim();
+  if (!message) { input.focus(); showToast("Write a shop update first."); return; }
+  const button = document.querySelector("#analyzeButton");
+  button.disabled = true;
+  button.innerHTML = "<span>✦</span> Understanding your update…";
+  try {
+    const data = await api("/api/updates/analyze", { method: "POST", body: JSON.stringify({ message }) });
+    const extracted = data.extracted;
+    const actions = data.applied.length ? data.applied.join(" ") : extracted.clarification_question || "No record was changed.";
+    result.innerHTML = `<strong>✓ Update understood</strong><br>${escapeHtml(extracted.summary)}<br><span style="color:#57977e">${escapeHtml(actions)} Confidence: ${Math.round(extracted.confidence * 100)}%</span>`;
+    result.classList.remove("hidden");
+    renderDashboard(data.dashboard);
+    showToast("Gemini update processed and records refreshed.");
+  } catch (error) {
+    result.innerHTML = `<strong>Could not process the update</strong><br>${escapeHtml(error.message)}`;
+    result.classList.remove("hidden");
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "<span>✦</span> Analyze update <span class=\"button-arrow\">→</span>";
   }
-  result.innerHTML = `<strong>✓ Update understood</strong><br>Detected a sales and inventory update. Records are ready to be updated. <span style="color:#57977e">Confidence: 94%</span>`;
-  result.classList.remove("hidden");
-  showToast("Gemini-style analysis complete.");
 }
 
-function generateOffer() {
+async function generateOffer() {
   const language = document.querySelector("#offerLanguage").value;
   const output = document.querySelector("#offerOutput");
-  const messages = {
-    Hindi: "आज ही लें! Parle-G के 2 पैकेट खरीदें और 1 पैकेट पर पाएं खास बचत। आपकी अपनी Anita Kirana पर।",
-    Marathi: "आजच घ्या! Parle-G चे 2 पॅकेट खरेदी करा आणि 1 पॅकेटवर खास बचत मिळवा. आपल्या Anita Kirana मध्ये.",
-    English: "Stock up and save! Buy 2 Parle-G packs and get a special saving on your next pack. Only at Anita Kirana."
-  };
-  output.textContent = messages[language];
-  output.classList.remove("hidden");
-  showToast(`${language} offer created for review.`);
+  const button = document.querySelector("#generateOfferButton");
+  button.disabled = true;
+  button.innerHTML = "Creating…";
+  try {
+    const data = await api("/api/offers", { method: "POST", body: JSON.stringify({ language }) });
+    output.textContent = data.message;
+    output.classList.remove("hidden");
+    showToast(`${language} offer created by Gemini for review.`);
+  } catch (error) {
+    output.textContent = error.message;
+    output.classList.remove("hidden");
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "<span>✦</span> Create offer";
+  }
+}
+
+async function askBusiness() {
+  const input = document.querySelector("#chatInput");
+  const output = document.querySelector("#chatOutput");
+  const question = input.value.trim();
+  if (!question) return;
+  try {
+    const data = await api("/api/chat", { method: "POST", body: JSON.stringify({ question }) });
+    output.textContent = data.answer;
+    output.classList.remove("hidden");
+  } catch (error) {
+    output.textContent = error.message;
+    output.classList.remove("hidden");
+  }
+}
+
+async function approveRecommendation(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await api(`/api/recommendations/${button.dataset.approve}/approve`, { method: "POST" });
+    button.textContent = "Approved ✓";
+    button.classList.add("done");
+    button.closest(".recommendation").style.opacity = ".65";
+    showToast("Action approved — owner remains in control.");
+    await loadDashboard();
+  } catch (error) {
+    button.disabled = false;
+    showToast(error.message);
+  }
 }
 
 document.querySelector("#analyzeButton").addEventListener("click", analyzeUpdate);
 document.querySelector("#generateOfferButton").addEventListener("click", generateOffer);
+document.querySelector("#askButton").addEventListener("click", askBusiness);
+document.querySelector("#chatInput").addEventListener("keydown", (event) => { if (event.key === "Enter") askBusiness(); });
 document.querySelector("#quickUpdateButton").addEventListener("click", () => {
   document.querySelector("#updateCard").scrollIntoView({ behavior: "smooth", block: "center" });
-  window.setTimeout(() => document.querySelector("#businessInput").focus(), 350);
+  setTimeout(() => document.querySelector("#businessInput").focus(), 350);
 });
 document.querySelector("#tipAskButton").addEventListener("click", () => document.querySelector("#quickUpdateButton").click());
 
-document.querySelectorAll("[data-prompt]").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelector("#businessInput").value = button.dataset.prompt;
-    document.querySelector("#businessInput").focus();
-  });
-});
+document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelector("#businessInput").value = button.dataset.prompt;
+  document.querySelector("#businessInput").focus();
+}));
 
-document.querySelectorAll(".lang-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".lang-button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    showToast(`Interface language set to ${button.dataset.lang}.`);
-  });
-});
+document.querySelectorAll(".lang-button").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll(".lang-button").forEach((item) => item.classList.remove("active"));
+  button.classList.add("active");
+  showToast(`Interface language set to ${button.dataset.lang}.`);
+}));
 
-document.querySelectorAll(".nav-item[data-section]").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item[data-section]").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    const target = document.querySelector(`#${button.dataset.section}Section`);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (window.innerWidth <= 760) document.querySelector(".sidebar").classList.remove("open");
-  });
-});
+document.querySelectorAll(".nav-item[data-section]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll(".nav-item[data-section]").forEach((item) => item.classList.remove("active"));
+  button.classList.add("active");
+  const target = document.querySelector(`#${button.dataset.section}Section`);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (window.innerWidth <= 760) document.querySelector(".sidebar").classList.remove("open");
+}));
 
 document.querySelectorAll("[data-section-target]").forEach((button) => button.addEventListener("click", () => {
   const target = document.querySelector(`#${button.dataset.sectionTarget}Section`);
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 }));
 
-document.querySelector("#micButton").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  button.classList.toggle("recording");
-  if (button.classList.contains("recording")) {
-    showToast("Voice input demo active — speak your update.");
-    window.setTimeout(() => {
-      button.classList.remove("recording");
-      document.querySelector("#businessInput").value = "Aaj cold drink ke 20 bottles bike, aur biscuits ka stock kam hai.";
-      showToast("Voice update captured.");
-    }, 1300);
-  }
+document.querySelector("#micButton").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { showToast("Voice input is not supported in this browser. You can still type your update."); return; }
+  const button = document.querySelector("#micButton");
+  const recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  button.classList.add("recording");
+  showToast("Listening… speak your shop update.");
+  recognition.onresult = (event) => { document.querySelector("#businessInput").value = event.results[0][0].transcript; };
+  recognition.onerror = () => showToast("Voice input could not be captured.");
+  recognition.onend = () => button.classList.remove("recording");
+  recognition.start();
 });
 
 document.querySelector("#mobileMenu").addEventListener("click", () => document.querySelector(".sidebar").classList.toggle("open"));
-
-renderInventory();
-renderRecommendations();
+loadDashboard();
